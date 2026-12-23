@@ -24,8 +24,8 @@ android {
         applicationId = "com.budgetapp.voiceexpense"
         minSdk = 26
         targetSdk = 37
-        versionCode = 9
-        versionName = "0.5.1"
+        versionCode = 10
+        versionName = "0.6.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
