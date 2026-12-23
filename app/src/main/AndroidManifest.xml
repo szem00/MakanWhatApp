@@ -6,6 +6,8 @@
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Opening a downloaded update in Android's installer. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <!-- Without this, Android hides the phone's speech service from the app. -->
     <queries>
@@ -40,6 +42,17 @@
             android:launchMode="singleTask"
             android:taskAffinity=".quick"
             android:theme="@style/Theme.VoiceExpense.Overlay" />
+
+        <!-- Lets Android's installer read a downloaded update. -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.updates"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/update_paths" />
+        </provider>
 
         <receiver
             android:name=".widget.BudgetWidgetProvider"

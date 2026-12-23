@@ -59,6 +59,7 @@ object AppViewModels {
                 database.budgetDao(),
                 database.settingsDao(),
                 container().clock,
+                container().updater,
             )
         }
         initializer {
@@ -114,6 +115,7 @@ object AppViewModels {
                 container().themeSettings,
                 container().clock,
                 container().onDataChanged,
+                container().updater,
             )
         }
     }

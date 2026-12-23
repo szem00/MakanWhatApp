@@ -13,6 +13,7 @@ import com.budgetapp.voiceexpense.location.NoLocation
 import com.budgetapp.voiceexpense.places.PlacesApiClient
 import com.budgetapp.voiceexpense.places.PlacesSource
 import com.budgetapp.voiceexpense.ui.theme.applyNightMode
+import com.budgetapp.voiceexpense.update.Updater
 import com.budgetapp.voiceexpense.voice.AndroidVoiceRecognizer
 import com.budgetapp.voiceexpense.voice.VoiceRecognizer
 import com.budgetapp.voiceexpense.widget.refreshBudgetWidgets
@@ -34,9 +35,14 @@ class AppContainer(
     val locationSource: LocationSource = NoLocation,
     /** Google's nearby places. Null without an API key. */
     val placesSource: PlacesSource? = null,
+    /** Null in builds that can't update themselves. */
+    val updater: Updater? = null,
 ) {
     val expenseLocations = ExpenseLocations(locationSource, database.expenseDao())
 }
+
+/** The version as its release is tagged, without this fork's "-personal". */
+val APP_VERSION = BuildConfig.VERSION_NAME.substringBefore('-')
 
 private val Context.preferences by preferencesDataStore(name = "preferences")
 
@@ -51,6 +57,8 @@ class VoiceExpenseApp : Application() {
             onDataChanged = { refreshBudgetWidgets(this) },
             locationSource = AndroidLocationSource(this),
             placesSource = PlacesApiClient.create(this, BuildConfig.PLACES_API_KEY),
+            // Android refuses an update signed with a different key, and debug builds have their own.
+            updater = if (BuildConfig.DEBUG) null else Updater.create(this, APP_VERSION),
         )
     }
 

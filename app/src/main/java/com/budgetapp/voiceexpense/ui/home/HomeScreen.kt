@@ -65,6 +65,9 @@ import com.budgetapp.voiceexpense.ui.theme.HeroAmount
 import com.budgetapp.voiceexpense.ui.theme.LocalBrandColors
 import com.budgetapp.voiceexpense.ui.theme.TABULAR_FIGURES
 import com.budgetapp.voiceexpense.ui.theme.Wordmark
+import com.budgetapp.voiceexpense.ui.update.UpdateCard
+import com.budgetapp.voiceexpense.update.UpdateState
+import com.budgetapp.voiceexpense.update.Updater
 import java.time.ZoneId
 import kotlin.math.abs
 
@@ -87,6 +90,7 @@ fun HomeScreen(
 
     LifecycleResumeEffect(Unit) {
         viewModel.refreshDate()
+        viewModel.updater?.checkIfDue()
         onPauseOrDispose {}
     }
 
@@ -146,6 +150,7 @@ fun HomeScreen(
         state?.let {
             HomeContent(
                 state = it,
+                updater = viewModel.updater,
                 zone = viewModel.zone,
                 padding = padding,
                 onOpenExpense = onOpenExpense,
@@ -160,6 +165,7 @@ fun HomeScreen(
 @Composable
 private fun HomeContent(
     state: HomeState,
+    updater: Updater?,
     zone: ZoneId,
     padding: PaddingValues,
     onOpenExpense: (Long) -> Unit,
@@ -167,6 +173,7 @@ private fun HomeContent(
     onOpenSettings: () -> Unit,
     onOpenMealFinder: () -> Unit,
 ) {
+    val update = updater?.state?.collectAsStateWithLifecycle()?.value
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
@@ -174,6 +181,15 @@ private fun HomeContent(
             bottom = padding.calculateBottomPadding() + FabClearance,
         ),
     ) {
+        if (update is UpdateState.Found) {
+            item {
+                UpdateCard(
+                    found = update,
+                    onUpdate = updater::update,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                )
+            }
+        }
         item {
             WeekCard(
                 dateLabel = formatRange(state.week),

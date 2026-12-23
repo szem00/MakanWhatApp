@@ -13,6 +13,7 @@ import com.budgetapp.voiceexpense.data.ThemeMode
 import com.budgetapp.voiceexpense.data.ThemeSettings
 import com.budgetapp.voiceexpense.domain.centsToInput
 import com.budgetapp.voiceexpense.domain.parseAmountToCents
+import com.budgetapp.voiceexpense.update.Updater
 import java.time.Clock
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -36,6 +37,7 @@ class SettingsViewModel(
     private val themeSettings: ThemeSettings,
     private val clock: Clock,
     private val onDataChanged: () -> Unit = {},
+    val updater: Updater? = null,
 ) : ViewModel() {
     var form by mutableStateOf(SettingsForm())
         private set

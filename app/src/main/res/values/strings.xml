@@ -120,6 +120,21 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
 
+    <string name="app_updates">App updates</string>
+    <string name="app_version">Version %1$s</string>
+    <string name="check_for_updates">Check for updates</string>
+    <string name="update_checking">Checking…</string>
+    <string name="update_none">You have the latest version.</string>
+    <string name="update_check_failed">Couldn\'t check for updates. Check your internet and try again.</string>
+    <string name="update_debug_build">This is a debug build. It\'s signed with a different key from the releases, so it can\'t update to one.</string>
+    <string name="update_available">Version %1$s is available</string>
+    <string name="update_size">%1$s download</string>
+    <string name="update_downloading">Downloading… %1$d%%</string>
+    <string name="update_download_failed">The download failed. Check your internet and try again.</string>
+    <string name="update_downloaded">Downloaded and ready to install</string>
+    <string name="update_now">Update</string>
+    <string name="update_install">Install</string>
+
     <string name="meal_finder">Meal finder</string>
     <string name="find_a_meal_nearby">Find a meal nearby</string>
     <string name="meal_finder_per_meal">%1$s a meal</string>

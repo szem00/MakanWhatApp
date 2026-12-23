@@ -34,12 +34,14 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.budgetapp.voiceexpense.APP_VERSION
 import com.budgetapp.voiceexpense.R
 import com.budgetapp.voiceexpense.data.ThemeMode
 import com.budgetapp.voiceexpense.ui.AppBarSaveButton
 import com.budgetapp.voiceexpense.ui.AppViewModels
 import com.budgetapp.voiceexpense.ui.PinnedSaveButton
 import com.budgetapp.voiceexpense.ui.isShortWindow
+import com.budgetapp.voiceexpense.ui.update.UpdateSection
 import com.budgetapp.voiceexpense.widget.BudgetWidgetProvider
 import java.time.DayOfWeek
 
@@ -127,6 +129,7 @@ fun SettingsScreen(
                 onSelect = viewModel::onThemeChange,
             )
             AddWidgetButton()
+            UpdateSection(APP_VERSION, viewModel.updater)
         }
     }
 }

@@ -14,6 +14,20 @@ On an Android phone running Android 8 or newer, download the APK from the [lates
 
 Releases don't include a Google Places API key, so their meal finder lists only the places you've logged yourself. For Google Maps results, build the app with your own key, as described in [Setting up the Places API key](#setting-up-the-places-api-key).
 
+### Updating
+
+Versions after 0.5.1 update from inside the app. When you open it, it asks GitHub for the latest release. If there's a newer one, a card on the home screen offers it. **Update** downloads the APK and opens Android's installer, which asks before installing and keeps your data. You can check at any time under **App updates** in the app's settings.
+
+Android may add two steps of its own:
+
+- **Permission, the first time.** Allow installs from MakanWhat?, go back to the app and tap **Install**.
+- **A Play Protect scan.** Scan the app, or tap **More details**, then **Install without scanning**.
+
+To update from 0.5.1, download the new APK as above and open it.
+
+> [!NOTE]
+> Google is bringing in rules that stop certified Android phones from installing or updating apps whose developer hasn't registered with it. If your phone blocks MakanWhat? for that reason, use Android's [advanced flow](https://developer.android.com/developer-verification/guides/faq) or `adb install`.
+
 ## The Kopi coin look
 
 The app is called **MakanWhat?**, Singlish for *"eat what?"*. Its icon is a gold coin stamped with MW in slab serifs, where the W is the M turned upside down, on espresso brown.
@@ -36,7 +50,7 @@ Google returns at most 20 places per search. In a city centre the nearest 20 res
 
 Tap any place for walking directions in Google Maps.
 
-Unlike the main app, this fork has internet and location permissions, and its database is at version 2, which adds a location to each expense.
+Unlike the main app, this fork has internet, location and app-install permissions, and its database is at version 2, which adds a location to each expense.
 
 ### Setting up the Places API key
 
@@ -91,7 +105,9 @@ git tag v0.5.2
 git push origin v0.5.2
 ```
 
-Releases and debug builds are signed with different keys, so a phone with a debug build from `adb install` can't update to a release. Installing a release there means uninstalling first, which deletes the app's data.
+Installed copies then offer that version as an update. They compare `versionName` with the tag, and Android refuses an update whose `versionCode` is lower than the installed one, so raise both. Drafts and pre-releases aren't offered.
+
+Releases and debug builds are signed with different keys, so a phone with a debug build from `adb install` can't update to a release. Installing a release there means uninstalling first, which deletes the app's data. That's also why debug builds don't check for updates.
 
 The rest of this README is the main app's, so its screenshots show the main app's wallpaper colours rather than the Kopi coin look.
 

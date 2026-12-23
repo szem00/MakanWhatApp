@@ -14,6 +14,7 @@ import com.budgetapp.voiceexpense.domain.daysLeftIncludingToday
 import com.budgetapp.voiceexpense.domain.monthOf
 import com.budgetapp.voiceexpense.domain.safeToSpendPerDayCents
 import com.budgetapp.voiceexpense.domain.weekOf
+import com.budgetapp.voiceexpense.update.Updater
 import java.time.Clock
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -46,6 +47,7 @@ class HomeViewModel(
     private val budgetDao: BudgetDao,
     settingsDao: SettingsDao,
     private val clock: Clock,
+    val updater: Updater? = null,
 ) : ViewModel() {
     val zone: ZoneId get() = clock.zone
 
