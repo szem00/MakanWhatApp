@@ -109,7 +109,20 @@ git push origin v0.5.2
 
 Installed copies then offer that version as an update. They compare `versionName` with the tag, and Android refuses an update whose `versionCode` is lower than the installed one, so raise both. Drafts and pre-releases aren't offered.
 
-Releases and debug builds are signed with different keys, so a phone with a debug build from `adb install` can't update to a release. Installing a release there means uninstalling first, which deletes the app's data. That's also why debug builds don't check for updates.
+### Moving a phone from a debug build to releases
+
+Releases and debug builds are signed with different keys, so Android won't update one to the other, and debug builds don't check for updates. Uninstalling first would work, but it deletes the app's data. This keeps the data instead. The phone needs Android 13 or newer.
+
+1. If the debug build has a Places key, install the latest debug build, open **Budgets and settings** and tap **Save**. That saves the key on the phone. Also allow the release SHA-1 on the key, as in [Setting up the Places API key](#setting-up-the-places-api-key).
+2. Download the APK of the latest release, then add proof that the debug key hands over to the release key. The script asks for the release keystore's password.
+
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File scripts\move-to-releases.ps1 -Apk MakanWhat-0.6.2.apk
+   ```
+
+3. Install the result with the `adb install -r` command it prints. Don't publish that APK.
+
+From then on the phone updates from inside the app like any other copy. It no longer accepts debug builds.
 
 The rest of this README is the main app's, so its screenshots show the main app's wallpaper colours rather than the Kopi coin look.
 
