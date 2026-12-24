@@ -8,6 +8,7 @@ import androidx.lifecycle.viewModelScope
 import com.budgetapp.voiceexpense.data.Expense
 import com.budgetapp.voiceexpense.data.ExpenseDao
 import com.budgetapp.voiceexpense.data.ExpenseSource
+import com.budgetapp.voiceexpense.domain.isAboutMealTime
 import com.budgetapp.voiceexpense.domain.parseVoiceExpense
 import com.budgetapp.voiceexpense.location.ExpenseLocations
 import java.time.Clock
@@ -17,7 +18,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 sealed interface QuickResult {
-    data class Saved(val expense: Expense) : QuickResult
+    data class Saved(val expense: Expense, val withPlace: Boolean) : QuickResult
 
     data class NoPrice(val transcript: String) : QuickResult
 }
@@ -46,7 +47,8 @@ class QuickCaptureViewModel(
 
     fun onHeard(transcript: String) {
         if (result != null) return
-        val parsed = parseVoiceExpense(transcript, LocalTime.now(clock))
+        val time = LocalTime.now(clock)
+        val parsed = parseVoiceExpense(transcript, time)
         val cents = parsed.amountCents
         if (cents == null) {
             result = QuickResult.NoPrice(transcript)
@@ -60,12 +62,14 @@ class QuickCaptureViewModel(
             rawTranscript = transcript,
             source = ExpenseSource.VOICE,
         )
+        // "Dinner 9" said at noon wasn't eaten here.
+        val withPlace = expenseLocations?.isAllowed == true && isAboutMealTime(parsed.category, time)
         // Set before the write finishes so a repeat of this call can't save twice.
-        result = QuickResult.Saved(expense)
+        result = QuickResult.Saved(expense, withPlace)
         saving = viewModelScope.launch {
             val id = expenseDao.insert(expense)
-            expenseLocations?.tag(id)
-            result = QuickResult.Saved(expense.copy(id = id))
+            if (withPlace) expenseLocations?.tag(id)
+            result = QuickResult.Saved(expense.copy(id = id), withPlace)
             onDataChanged()
             if (!undoing) {
                 closeTimer = viewModelScope.launch {

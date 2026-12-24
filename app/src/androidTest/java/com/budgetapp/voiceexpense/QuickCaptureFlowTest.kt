@@ -125,15 +125,27 @@ class QuickCaptureFlowTest {
     }
 
     @Test
-    fun aSavedExpenseRemembersWhereItWasLogged() {
+    fun aMealLoggedAtItsUsualTimeRemembersThePlace() {
         launch()
         recognizer.hear("lunch chicken rice 5.50")
+        waitFor("Remembers you ate here. Tap Edit if you didn't.")
         waitUntilSavedCount(1)
         compose.waitUntil(5_000) {
             runBlocking { database.expenseDao().withLocation() }.singleOrNull()?.let {
                 it.latitude == here.latitude && it.longitude == here.longitude
             } ?: false
         }
+    }
+
+    @Test
+    fun aMealForAnotherTimeOfDayHasNoPlace() {
+        launch()
+        recognizer.hear("dinner 9")
+        waitFor("Dinner · $9.00")
+        waitUntilSavedCount(1)
+        Thread.sleep(500) // The place is written just after the expense.
+        assertTrue(runBlocking { database.expenseDao().withLocation() }.isEmpty())
+        compose.onNodeWithText("Remembers you ate here. Tap Edit if you didn't.").assertDoesNotExist()
     }
 
     @Test

@@ -12,8 +12,6 @@ enum class TrendPeriod { THIS_WEEK, THIS_MONTH, LAST_12_WEEKS }
 
 const val WEEKS_IN_TREND = 12
 
-private val MEALS = listOf(Category.BREAKFAST, Category.LUNCH, Category.DINNER, Category.SUPPER)
-
 data class DayTotal(val date: LocalDate, val cents: Long)
 
 data class WeekTotal(val start: LocalDate, val cents: Long)

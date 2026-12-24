@@ -3,6 +3,8 @@ package com.budgetapp.voiceexpense.domain
 import com.budgetapp.voiceexpense.data.Category
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MealInferenceTest {
@@ -32,5 +34,23 @@ class MealInferenceTest {
     fun afternoonGapIsNotAMeal() {
         assertMeal(Category.OTHER, 15, 0)
         assertMeal(Category.OTHER, 16, 59)
+    }
+
+    @Test
+    fun aMealIsAboutItsWindowAndHalfAnHourEitherSide() {
+        assertTrue(isAboutMealTime(Category.LUNCH, LocalTime.of(12, 30)))
+        assertTrue(isAboutMealTime(Category.LUNCH, LocalTime.of(10, 30)))
+        assertTrue(isAboutMealTime(Category.LUNCH, LocalTime.of(15, 29)))
+        assertTrue(isAboutMealTime(Category.SUPPER, LocalTime.of(0, 10)))
+
+        assertFalse(isAboutMealTime(Category.LUNCH, LocalTime.of(10, 29)))
+        assertFalse(isAboutMealTime(Category.LUNCH, LocalTime.of(15, 30)))
+        assertFalse(isAboutMealTime(Category.LUNCH, LocalTime.of(20, 0)))
+    }
+
+    @Test
+    fun onlyMealsHaveAMealTime() {
+        assertFalse(isAboutMealTime(Category.OTHER, LocalTime.of(15, 30)))
+        assertFalse(isAboutMealTime(Category.TRANSPORT, LocalTime.of(12, 30)))
     }
 }

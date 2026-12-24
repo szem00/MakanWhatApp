@@ -106,8 +106,6 @@ data class OwnPlace(
     val distanceMeters: Double,
 )
 
-private val MEALS = setOf(Category.BREAKFAST, Category.LUNCH, Category.DINNER, Category.SUPPER)
-
 /** Two meals with the same note this close together count as the same place. */
 private const val SAME_PLACE_METERS = 150.0
 

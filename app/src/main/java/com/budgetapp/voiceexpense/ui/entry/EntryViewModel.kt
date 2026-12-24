@@ -9,13 +9,16 @@ import com.budgetapp.voiceexpense.data.Category
 import com.budgetapp.voiceexpense.data.Expense
 import com.budgetapp.voiceexpense.data.ExpenseDao
 import com.budgetapp.voiceexpense.data.ExpenseSource
+import com.budgetapp.voiceexpense.domain.MEALS
 import com.budgetapp.voiceexpense.domain.centsToInput
 import com.budgetapp.voiceexpense.domain.inferMealCategory
+import com.budgetapp.voiceexpense.domain.isAboutMealTime
 import com.budgetapp.voiceexpense.domain.parseAmountToCents
 import com.budgetapp.voiceexpense.domain.parseVoiceExpense
 import com.budgetapp.voiceexpense.location.ExpenseLocations
 import java.time.Clock
 import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.LocalTime
@@ -23,8 +26,8 @@ import kotlinx.coroutines.launch
 
 const val NEW_EXPENSE_ID = -1L
 
-/** How far an expense's time can be from now and still be tagged with where you are. */
-private val HERE_AND_NOW = Duration.ofHours(2)
+/** A meal set further than this from when it was logged was probably eaten somewhere else. */
+private val STILL_THERE = Duration.ofMinutes(30)
 
 data class EntryForm(
     val amountText: String = "",
@@ -35,6 +38,8 @@ data class EntryForm(
     val note: String = "",
     val date: LocalDate,
     val time: LocalTime,
+    /** Null until someone uses the switch, so [EntryViewModel.ateHere] can follow the meal and time. */
+    val ateHereChosen: Boolean? = null,
     /** Voice heard the phrase but no amount in it. */
     val amountNotHeard: Boolean = false,
     val ready: Boolean = true,
@@ -54,10 +59,19 @@ class EntryViewModel(
     val today: LocalDate get() = LocalDate.now(clock)
 
     private var existing: Expense? = null
+    private var loggedAt = clock.instant()
     private var writing = false
 
     var form by mutableStateOf(newForm(ready = isNew))
         private set
+
+    /** Only meals have a place, and an old expense can lose the one it has but not gain one. */
+    val canHavePlace: Boolean
+        get() = form.category in MEALS &&
+            if (isNew) expenseLocations?.isAllowed == true else existing?.latitude != null
+
+    val ateHere: Boolean
+        get() = canHavePlace && (form.ateHereChosen ?: looksEatenHere())
 
     init {
         if (isNew) expenseLocations?.prepare()
@@ -65,6 +79,7 @@ class EntryViewModel(
             viewModelScope.launch {
                 val expense = expenseDao.get(expenseId)
                 existing = expense
+                if (expense != null) loggedAt = expense.timestamp
                 form = if (expense == null) form.copy(finished = true) else formFor(expense)
             }
         }
@@ -91,6 +106,10 @@ class EntryViewModel(
         form = form.copy(time = time, category = category)
     }
 
+    fun onAteHereChange(ateHere: Boolean) {
+        form = form.copy(ateHereChosen = ateHere)
+    }
+
     fun save() {
         if (writing) return
         val cents = parseAmountToCents(form.amountText)
@@ -99,7 +118,8 @@ class EntryViewModel(
             return
         }
         writing = true
-        val timestamp = LocalDateTime.of(form.date, form.time).atZone(clock.zone).toInstant()
+        val timestamp = form.timestamp()
+        val ateHere = ateHere
         viewModelScope.launch {
             val current = existing
             if (current == null) {
@@ -113,10 +133,7 @@ class EntryViewModel(
                         source = if (transcript == null) ExpenseSource.MANUAL else ExpenseSource.VOICE,
                     ),
                 )
-                // Where you are now says nothing about a meal logged long after.
-                if (Duration.between(timestamp, clock.instant()).abs() <= HERE_AND_NOW) {
-                    expenseLocations?.tag(id)
-                }
+                if (ateHere) expenseLocations?.tag(id)
             } else {
                 expenseDao.update(
                     current.copy(
@@ -124,6 +141,8 @@ class EntryViewModel(
                         amountCents = cents,
                         category = form.category,
                         note = form.note.trim(),
+                        latitude = current.latitude.takeIf { ateHere },
+                        longitude = current.longitude.takeIf { ateHere },
                     ),
                 )
             }
@@ -142,6 +161,18 @@ class EntryViewModel(
             form = form.copy(finished = true)
         }
     }
+
+    /**
+     * Someone logging lunch at 8 pm, or moving its time back, isn't where they ate it. An expense
+     * already saved with a place keeps it unless its time moves.
+     */
+    private fun looksEatenHere(): Boolean {
+        val moved = Duration.between(loggedAt, form.timestamp()).abs()
+        return moved <= STILL_THERE &&
+            (!isNew || isAboutMealTime(form.category, loggedAt.atZone(clock.zone).toLocalTime()))
+    }
+
+    private fun EntryForm.timestamp(): Instant = LocalDateTime.of(date, time).atZone(clock.zone).toInstant()
 
     private fun newForm(ready: Boolean): EntryForm {
         val now = LocalDateTime.now(clock)

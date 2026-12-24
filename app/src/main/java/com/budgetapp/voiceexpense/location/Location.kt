@@ -24,11 +24,15 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 
 interface LocationSource {
+    val isAllowed: Boolean
+
     /** Null without permission, with location off, or when nothing arrives in time. */
     suspend fun current(): LatLng?
 }
 
 object NoLocation : LocationSource {
+    override val isAllowed = false
+
     override suspend fun current(): LatLng? = null
 }
 
@@ -39,9 +43,11 @@ fun hasLocationPermission(context: Context): Boolean =
 
 /** Uses Android's own location, so the app needs no Google Play services. */
 class AndroidLocationSource(private val context: Context) : LocationSource {
+    override val isAllowed get() = hasLocationPermission(context)
+
     @SuppressLint("MissingPermission") // Checked first.
     override suspend fun current(): LatLng? {
-        if (!hasLocationPermission(context)) return null
+        if (!isAllowed) return null
         val manager = context.getSystemService(LocationManager::class.java) ?: return null
         recentFix(manager)?.let { return it.toLatLng() }
         val provider = providers().firstOrNull { manager.isProviderEnabled(it) } ?: return null
@@ -87,7 +93,7 @@ class AndroidLocationSource(private val context: Context) : LocationSource {
 }
 
 /**
- * Remembers where each new expense was logged, for the meal finder's list of your own places.
+ * Remembers where meals were eaten, for the meal finder's list of your own places.
  * Without location permission it quietly does nothing.
  */
 class ExpenseLocations(
@@ -96,6 +102,8 @@ class ExpenseLocations(
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private var prepared: Deferred<LatLng?>? = null
+
+    val isAllowed: Boolean get() = source.isAllowed
 
     /**
      * Starts finding the phone while a logging screen is open. Android stops giving an app its

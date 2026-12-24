@@ -6,7 +6,7 @@ import com.budgetapp.voiceexpense.location.LocationSource
 import com.budgetapp.voiceexpense.places.PlacesSource
 
 /** Stands in for the phone's location, which tests set rather than wait for. */
-class FakeLocationSource(var location: LatLng?) : LocationSource {
+class FakeLocationSource(var location: LatLng?, override val isAllowed: Boolean = true) : LocationSource {
     override suspend fun current(): LatLng? = location
 }
 

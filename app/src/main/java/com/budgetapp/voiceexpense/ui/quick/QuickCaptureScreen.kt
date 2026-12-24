@@ -93,6 +93,7 @@ fun QuickCaptureScreen(
                 when (val result = quick.result) {
                     is QuickResult.Saved -> Saved(
                         expense = result.expense,
+                        withPlace = result.withPlace,
                         onUndo = {
                             Toast.makeText(context, R.string.quick_removed, Toast.LENGTH_SHORT).show()
                             quick.undo()
@@ -126,7 +127,7 @@ fun QuickCaptureScreen(
 }
 
 @Composable
-private fun Saved(expense: Expense, onUndo: () -> Unit, onEdit: () -> Unit) {
+private fun Saved(expense: Expense, withPlace: Boolean, onUndo: () -> Unit, onEdit: () -> Unit) {
     Text(stringResource(R.string.quick_saved), style = MaterialTheme.typography.titleMedium)
     Text(
         text = stringResource(
@@ -141,6 +142,14 @@ private fun Saved(expense: Expense, onUndo: () -> Unit, onEdit: () -> Unit) {
         Text(
             text = expense.note,
             style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+    if (withPlace) {
+        Text(
+            text = stringResource(R.string.quick_with_place),
+            style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

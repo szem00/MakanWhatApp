@@ -43,7 +43,7 @@ The colours are in `ui/theme/Color.kt`, the fonts in `ui/theme/Type.kt`, and the
 Tap **Find a meal nearby** on the home screen. The meal finder shows:
 
 - **Your budget per meal:** what's left of this week's budget, divided by the breakfasts, lunches and dinners still to come. Meals already logged today don't count.
-- **Your places within 2 km:** meals you've logged nearby whose last price fits that budget. Each new expense remembers where it was logged, once you allow location.
+- **Your places within 2 km:** meals you've logged nearby whose last price fits that budget. Once you allow location, a meal logged at about its usual time remembers where you are. Logging lunch at 8 pm doesn't. The **I ate here** switch on the form shows whether it will, and you can change it. To remove a wrong place later, open the expense and turn off **Place saved**.
 - **Nearby on Google Maps:** restaurants and food courts within 2 km from the Places API (New), nearest first. Places priced over a meal's budget are left out. Places with no price data, which includes many hawker stalls, stay in.
 
 Google returns at most 20 places per search. In a city centre the nearest 20 restaurants can all be in one block, so the meal finder runs a second search for food courts alone, which Google also uses for hawker stalls. That brings in the hawker centres a few minutes' walk away.
