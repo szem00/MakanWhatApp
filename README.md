@@ -12,7 +12,7 @@ A personal fork of [BudgetAPP](https://github.com/szem00/BudgetAPP), the voice e
 
 On an Android phone running Android 8 or newer, download the APK from the [latest release](https://github.com/szem00/MakanWhatApp/releases/latest) and open it. Your browser may ask you to allow installing apps first.
 
-Releases don't include a Google Places API key, so their meal finder lists only the places you've logged yourself. For Google Maps results, build the app with your own key, as described in [Setting up the Places API key](#setting-up-the-places-api-key).
+Releases don't include a Google Places API key, so at first the meal finder lists only the places you've logged yourself. For Google Maps results, add your own key in the app's settings, as described in [Setting up the Places API key](#setting-up-the-places-api-key).
 
 ### Updating
 
@@ -58,16 +58,18 @@ Without a key, the meal finder still shows your own places.
 
 1. In the [Google Cloud console](https://console.cloud.google.com/), create a project, attach a billing account and enable **Places API (New)**.
 2. Create an API key, then restrict it:
-   - **Application restrictions:** Android apps, package `com.budgetapp.voiceexpense.personal`, plus the SHA-1 of the key that signs your builds. For the debug key on this PC that's `CD:FD:D9:E5:1C:D7:B8:68:A3:D8:59:3E:92:04:9B:B8:C2:4D:9A:3E`.
+   - **Application restrictions:** Android apps, package `com.budgetapp.voiceexpense.personal`, plus the SHA-1 of the key that signed the app. For releases that's `50:5C:A9:80:89:DE:23:F5:7B:8F:A6:98:F2:75:A6:31:3E:E2:78:7E`. For debug builds from this PC it's `CD:FD:D9:E5:1C:D7:B8:68:A3:D8:59:3E:92:04:9B:B8:C2:4D:9A:3E`. One key can allow both.
    - **API restrictions:** Places API (New) only.
 3. Keep it free. Each request asks for prices, which makes it an Enterprise call, and each meal finder search makes two requests. Solo use stays inside the free monthly allowance. Under **Quotas**, cap Nearby Search at about 30 requests a day, which allows 15 searches. Also set a US$1 budget alert under **Billing**.
-4. Add the key to `local.properties` in the project folder, which Git ignores, then rebuild:
+4. In the app, open **Budgets and settings**, paste the key into **Google Maps key** and tap **Save**. It's kept on the phone, and updates keep it.
 
-   ```properties
-   PLACES_API_KEY=your-key-here
-   ```
+Debug builds can start with a key already in place. Add it to `local.properties` in the project folder, which Git ignores, then rebuild:
 
-   Only debug builds use it. Release builds always leave it out, because anyone can read strings out of a published APK.
+```properties
+PLACES_API_KEY=your-key-here
+```
+
+Release builds always leave that key out, because anyone can read strings out of a published APK.
 
 ### Keeping up with the main app
 

@@ -55,6 +55,7 @@ class TrendsFlowTest {
         app.containerOverride = AppContainer(
             database = database,
             themeSettings = testThemeSettings(app),
+            placesKey = testPlacesKey(app),
             clock = Clock.fixed(now.atZone(zone).toInstant(), zone),
             createVoiceRecognizer = { FakeVoiceRecognizer() },
         )

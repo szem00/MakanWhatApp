@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.annotation.VisibleForTesting
 import androidx.datastore.preferences.preferencesDataStore
 import com.budgetapp.voiceexpense.data.AppDatabase
+import com.budgetapp.voiceexpense.data.PlacesKeySettings
 import com.budgetapp.voiceexpense.data.ThemeSettings
 import com.budgetapp.voiceexpense.location.AndroidLocationSource
 import com.budgetapp.voiceexpense.location.ExpenseLocations
@@ -25,6 +26,7 @@ import kotlinx.coroutines.launch
 class AppContainer(
     val database: AppDatabase,
     val themeSettings: ThemeSettings,
+    val placesKey: PlacesKeySettings,
     val clock: Clock = Clock.systemDefaultZone(),
     val createVoiceRecognizer: () -> VoiceRecognizer,
     /** Called after any change to what the widget shows. */
@@ -33,8 +35,8 @@ class AppContainer(
     val savedCardMillis: Long = 3_000,
     /** Where the phone is, for the meal finder and for remembering where expenses were logged. */
     val locationSource: LocationSource = NoLocation,
-    /** Google's nearby places. Null without an API key. */
-    val placesSource: PlacesSource? = null,
+    /** Google's nearby places. Gives null without an API key, which can be added in settings at any time. */
+    val placesSource: suspend () -> PlacesSource? = { null },
     /** Null in builds that can't update themselves. */
     val updater: Updater? = null,
 ) {
@@ -49,14 +51,17 @@ private val Context.preferences by preferencesDataStore(name = "preferences")
 class VoiceExpenseApp : Application() {
     private val themeSettings by lazy { ThemeSettings(preferences) }
 
+    private val placesKey by lazy { PlacesKeySettings(preferences, builtIn = BuildConfig.PLACES_API_KEY) }
+
     private val defaultContainer by lazy {
         AppContainer(
             database = AppDatabase.create(this),
             themeSettings = themeSettings,
+            placesKey = placesKey,
             createVoiceRecognizer = { AndroidVoiceRecognizer(this) },
             onDataChanged = { refreshBudgetWidgets(this) },
             locationSource = AndroidLocationSource(this),
-            placesSource = PlacesApiClient.create(this, BuildConfig.PLACES_API_KEY),
+            placesSource = { PlacesApiClient.create(this, placesKey.get()) },
             // Android refuses an update signed with a different key, and debug builds have their own.
             updater = if (BuildConfig.DEBUG) null else Updater.create(this, APP_VERSION),
         )

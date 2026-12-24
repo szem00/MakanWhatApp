@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.budgetapp.voiceexpense.data.BudgetDao
 import com.budgetapp.voiceexpense.data.BudgetPeriod
+import com.budgetapp.voiceexpense.data.PlacesKeySettings
 import com.budgetapp.voiceexpense.data.Settings
 import com.budgetapp.voiceexpense.data.SettingsDao
 import com.budgetapp.voiceexpense.data.ThemeMode
@@ -27,6 +28,7 @@ data class SettingsForm(
     val monthlyInvalid: Boolean = false,
     val weekStart: DayOfWeek = DayOfWeek.MONDAY,
     val theme: ThemeMode = ThemeMode.SYSTEM,
+    val placesKey: String = "",
     val ready: Boolean = false,
     val finished: Boolean = false,
 )
@@ -35,6 +37,7 @@ class SettingsViewModel(
     private val budgetDao: BudgetDao,
     private val settingsDao: SettingsDao,
     private val themeSettings: ThemeSettings,
+    private val placesKey: PlacesKeySettings,
     private val clock: Clock,
     private val onDataChanged: () -> Unit = {},
     val updater: Updater? = null,
@@ -56,6 +59,7 @@ class SettingsViewModel(
                 monthlyText = savedMonthlyCents?.let(::centsToInput).orEmpty(),
                 weekStart = settingsDao.observe().first()?.weekStartDay ?: DayOfWeek.MONDAY,
                 theme = themeSettings.mode.first(),
+                placesKey = placesKey.get(),
                 ready = true,
             )
         }
@@ -79,6 +83,10 @@ class SettingsViewModel(
         viewModelScope.launch { themeSettings.setMode(mode) }
     }
 
+    fun onPlacesKeyChange(key: String) {
+        form = form.copy(placesKey = key)
+    }
+
     fun save() {
         if (writing) return
         val weeklyInvalid = isInvalid(form.weeklyText)
@@ -93,6 +101,7 @@ class SettingsViewModel(
             applyBudget(BudgetPeriod.WEEK, form.weeklyText, savedWeeklyCents, today)
             applyBudget(BudgetPeriod.MONTH, form.monthlyText, savedMonthlyCents, today)
             settingsDao.upsert(Settings(weekStartDay = form.weekStart))
+            placesKey.set(form.placesKey)
             onDataChanged()
             form = form.copy(finished = true)
         }

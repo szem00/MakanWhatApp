@@ -20,13 +20,15 @@ fun ThemeMode?.isDark(systemDark: Boolean): Boolean = when (this) {
     ThemeMode.SYSTEM, null -> systemDark
 }
 
+/** Reads as empty when the file can't be read, so settings fall back to their defaults. */
+internal val DataStore<Preferences>.savedPreferences: Flow<Preferences>
+    get() = data.catch { if (it is IOException) emit(emptyPreferences()) else throw it }
+
 /** The Light, Dark or System choice. It lives in DataStore rather than Room, so it needs no migration. */
 class ThemeSettings(private val dataStore: DataStore<Preferences>) {
-    val mode: Flow<ThemeMode> = dataStore.data
-        .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
-        .map { preferences ->
-            ThemeMode.entries.find { it.name == preferences[THEME_MODE] } ?: ThemeMode.SYSTEM
-        }
+    val mode: Flow<ThemeMode> = dataStore.savedPreferences.map { preferences ->
+        ThemeMode.entries.find { it.name == preferences[THEME_MODE] } ?: ThemeMode.SYSTEM
+    }
 
     suspend fun setMode(mode: ThemeMode) {
         dataStore.edit { it[THEME_MODE] = mode.name }

@@ -113,6 +113,7 @@ object AppViewModels {
                 database.budgetDao(),
                 database.settingsDao(),
                 container().themeSettings,
+                container().placesKey,
                 container().clock,
                 container().onDataChanged,
                 container().updater,

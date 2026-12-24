@@ -62,7 +62,7 @@ class MealFinderViewModel(
     private val database: AppDatabase,
     private val clock: Clock,
     private val locationSource: LocationSource,
-    private val placesSource: PlacesSource?,
+    private val placesSource: suspend () -> PlacesSource?,
     private val hasPermission: () -> Boolean,
 ) : ViewModel() {
     var state by mutableStateOf(MealFinderState())
@@ -94,26 +94,23 @@ class MealFinderViewModel(
             val perMeal = budget.perMealCents
             val own = ownPlaces(database.expenseDao().withLocation(), location, MEAL_FINDER_RADIUS_METERS)
                 .filter { perMeal == null || it.lastCents <= perMeal }
-            state = state.copy(
-                locating = false,
-                ownPlaces = own,
-                nearby = if (placesSource == null) NearbyResult.NoKey else NearbyResult.Searching,
-            )
-            if (placesSource != null) state = state.copy(nearby = search(placesSource, location, perMeal))
+            state = state.copy(locating = false, ownPlaces = own)
+            state = state.copy(nearby = search(location, perMeal))
         }
     }
 
     fun searchAgain() {
         val location = here
-        if (location == null || placesSource == null) return refresh()
+        if (location == null) return refresh()
         loading?.cancel()
         loading = viewModelScope.launch {
             state = state.copy(nearby = NearbyResult.Searching)
-            state = state.copy(nearby = search(placesSource, location, state.budget?.perMealCents))
+            state = state.copy(nearby = search(location, state.budget?.perMealCents))
         }
     }
 
-    private suspend fun search(source: PlacesSource, location: LatLng, perMealCents: Long?): NearbyResult = try {
+    private suspend fun search(location: LatLng, perMealCents: Long?): NearbyResult = try {
+        val source = placesSource() ?: return NearbyResult.NoKey
         val places = source.nearbyFood(location, MEAL_FINDER_RADIUS_METERS)
         // Places with no price data stay in, since hawker stalls rarely have any.
         val shown = places.filter { perMealCents == null || priceFit(it, perMealCents) != PriceFit.OVER }

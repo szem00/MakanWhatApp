@@ -40,6 +40,7 @@ class ShortcutEntryTest {
         app.containerOverride = AppContainer(
             database = database,
             themeSettings = testThemeSettings(app),
+            placesKey = testPlacesKey(app),
             createVoiceRecognizer = { FakeVoiceRecognizer() },
         )
     }

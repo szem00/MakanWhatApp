@@ -1,5 +1,6 @@
 package com.budgetapp.voiceexpense
 
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsOff
@@ -14,6 +15,8 @@ import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.room.Room
@@ -72,6 +75,7 @@ class WhereEatenTest {
         app.containerOverride = AppContainer(
             database = database,
             themeSettings = testThemeSettings(app),
+            placesKey = testPlacesKey(app),
             clock = Clock.fixed(LocalDateTime.of(today, time).atZone(zone).toInstant(), zone),
             createVoiceRecognizer = { FakeVoiceRecognizer() },
             locationSource = FakeLocationSource(here.takeIf { locationAllowed }, locationAllowed),
@@ -113,7 +117,7 @@ class WhereEatenTest {
     private fun placeSaved(): SemanticsNodeInteraction = compose.onNode(isToggleable() and hasText("Place saved"))
 
     private fun setHour(shown: String, hour: String) {
-        compose.onNodeWithText(shown).performClick()
+        compose.onNodeWithText(shown).performScrollTo().performClick()
         waitFor("OK")
         compose.onAllNodes(hasSetTextAction() and hasAnyAncestor(isDialog())).onFirst().performTextReplacement(hour)
         compose.onNodeWithText("OK").performClick()
@@ -121,7 +125,8 @@ class WhereEatenTest {
 
     /** The place is written just after the expense, so give a wrong one time to turn up. */
     private fun saveAndGetExpense(): Expense {
-        compose.onNodeWithText("Save").performClick()
+        // Save may still be sliding up with the keyboard, so a tap by position can miss it.
+        compose.onNodeWithText("Save").performSemanticsAction(SemanticsActions.OnClick)
         waitFor("This week")
         Thread.sleep(500)
         return runBlocking { database.expenseDao().observeAll().first().single() }

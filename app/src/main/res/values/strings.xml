@@ -123,6 +123,9 @@
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
 
+    <string name="places_key">Google Maps key (optional)</string>
+    <string name="places_key_help">Lets the meal finder search for restaurants near you</string>
+
     <string name="app_updates">App updates</string>
     <string name="app_version">Version %1$s</string>
     <string name="check_for_updates">Check for updates</string>
@@ -161,7 +164,7 @@
         <item quantity="other">%d visits</item>
     </plurals>
     <string name="meal_finder_nearby">Nearby on Google Maps</string>
-    <string name="meal_finder_no_key">This build doesn\'t search Google Maps, so only your own places show.</string>
+    <string name="meal_finder_no_key">To see restaurants near you, add a Google Maps key in settings. Until then, only your own places show.</string>
     <string name="meal_finder_searching">Searching Google Maps…</string>
     <string name="meal_finder_search_failed">Couldn\'t search Google Maps. %1$s</string>
     <string name="meal_finder_nothing_nearby">No restaurants or food courts within 2 km.</string>

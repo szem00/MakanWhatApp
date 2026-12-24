@@ -62,6 +62,7 @@ class AppFlowTest {
         app.containerOverride = AppContainer(
             database = database,
             themeSettings = themeSettings,
+            placesKey = testPlacesKey(app),
             clock = Clock.fixed(now.atZone(zone).toInstant(), zone),
             createVoiceRecognizer = { FakeVoiceRecognizer() },
         )

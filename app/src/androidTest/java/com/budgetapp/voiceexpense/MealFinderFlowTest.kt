@@ -1,12 +1,14 @@
 package com.budgetapp.voiceexpense
 
 import android.Manifest
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.room.Room
 import androidx.test.core.app.ActivityScenario
@@ -21,7 +23,6 @@ import com.budgetapp.voiceexpense.domain.LatLng
 import com.budgetapp.voiceexpense.domain.NearbyPlace
 import com.budgetapp.voiceexpense.domain.PriceLevel
 import com.budgetapp.voiceexpense.places.PlacesException
-import com.budgetapp.voiceexpense.places.PlacesSource
 import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -70,7 +71,7 @@ class MealFinderFlowTest {
     @Before
     fun setUp() {
         database = Room.inMemoryDatabaseBuilder(app, AppDatabase::class.java).build()
-        useGoogle(places)
+        usePlacesKey("test-key")
     }
 
     @After
@@ -80,14 +81,17 @@ class MealFinderFlowTest {
         database.close()
     }
 
-    private fun useGoogle(source: PlacesSource?) {
+    private fun usePlacesKey(key: String) {
+        val placesKey = testPlacesKey(app)
+        runBlocking { placesKey.set(key) }
         app.containerOverride = AppContainer(
             database = database,
             themeSettings = testThemeSettings(app),
+            placesKey = placesKey,
             clock = Clock.fixed(now.atZone(zone).toInstant(), zone),
             createVoiceRecognizer = { FakeVoiceRecognizer() },
             locationSource = FakeLocationSource(here),
-            placesSource = source,
+            placesSource = { places.takeIf { placesKey.get().isNotBlank() } },
         )
     }
 
@@ -188,13 +192,31 @@ class MealFinderFlowTest {
 
     @Test
     fun withoutAnApiKeyItShowsOnlyYourOwnPlaces() {
-        useGoogle(null)
+        usePlacesKey("")
         seedBudget()
         seedMeals()
         openMealFinder()
 
-        waitFor("This build doesn't search Google Maps, so only your own places show.")
+        waitFor("To see restaurants near you, add a Google Maps key in settings. Until then, only your own places show.")
         waitFor("Fishball noodles")
+        assertEquals(0, places.calls)
+    }
+
+    @Test
+    fun addingAKeyInSettingsTurnsOnGoogleMaps() {
+        usePlacesKey("")
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+        waitFor("This week")
+        compose.onNodeWithContentDescription("Budgets and settings").performClick()
+        waitFor("Google Maps key (optional)")
+        val field = compose.onNodeWithText("Google Maps key (optional)")
+        field.performScrollTo().performTextInput("my-key")
+        assertEquals("••••••", field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text)
+        compose.onNodeWithText("Save").performClick()
+
+        waitFor("This week")
+        compose.onNodeWithText("Find a meal nearby").performClick()
+        waitFor("Cheap Eats")
     }
 
     @Test

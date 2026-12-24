@@ -60,6 +60,7 @@ class UpdateFlowTest {
         app.containerOverride = AppContainer(
             database = database,
             themeSettings = testThemeSettings(app),
+            placesKey = testPlacesKey(app),
             createVoiceRecognizer = { FakeVoiceRecognizer() },
             updater = updater,
         )

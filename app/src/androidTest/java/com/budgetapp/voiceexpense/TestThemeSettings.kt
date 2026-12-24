@@ -1,14 +1,19 @@
 package com.budgetapp.voiceexpense
 
 import android.content.Context
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import com.budgetapp.voiceexpense.data.PlacesKeySettings
 import com.budgetapp.voiceexpense.data.ThemeSettings
 import java.io.File
 import java.util.UUID
 
-/** A theme store in a file of its own, so tests never touch the app's real choice or each other's. */
-fun testThemeSettings(context: Context): ThemeSettings = ThemeSettings(
-    PreferenceDataStoreFactory.create(
-        produceFile = { File(context.cacheDir, "test-${UUID.randomUUID()}.preferences_pb") },
-    ),
+fun testThemeSettings(context: Context) = ThemeSettings(testPreferences(context))
+
+fun testPlacesKey(context: Context) = PlacesKeySettings(testPreferences(context))
+
+/** Each store gets a file of its own, so tests never touch the app's real settings or each other's. */
+private fun testPreferences(context: Context): DataStore<Preferences> = PreferenceDataStoreFactory.create(
+    produceFile = { File(context.cacheDir, "test-${UUID.randomUUID()}.preferences_pb") },
 )

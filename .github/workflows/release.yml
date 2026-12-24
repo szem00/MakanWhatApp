@@ -59,7 +59,7 @@ jobs:
           {
             echo "Download **$apk** on an Android phone (Android 8 or newer) and open it to install. Your browser may ask you to allow installing apps first."
             echo
-            echo "This build doesn't search Google Maps, so the meal finder lists only places you've logged yourself."
+            echo "To see nearby restaurants in the meal finder, add your own Google Maps key in the app's settings. The README says how to get one."
             echo
             echo "## Changes"
             echo

@@ -32,6 +32,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.budgetapp.voiceexpense.APP_VERSION
@@ -129,6 +130,7 @@ fun SettingsScreen(
                 onSelect = viewModel::onThemeChange,
             )
             AddWidgetButton()
+            PlacesKeyField(form.placesKey, viewModel::onPlacesKeyChange)
             UpdateSection(APP_VERSION, viewModel.updater)
         }
     }
@@ -179,6 +181,21 @@ private fun AddWidgetButton() {
             Text(stringResource(R.string.add_widget))
         }
     }
+}
+
+/** Dotted out like a password, so it doesn't show in a screenshot. */
+@Composable
+private fun PlacesKeyField(value: String, onValueChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = { Text(stringResource(R.string.places_key)) },
+        supportingText = { Text(stringResource(R.string.places_key_help)) },
+        singleLine = true,
+        visualTransformation = PasswordVisualTransformation(),
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 @Composable
